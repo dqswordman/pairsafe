@@ -1,22 +1,22 @@
 {
   "article": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "published": "2026-11-19",
-    "updated": "2026-11-22",
+    "updated": "2026-12-01",
     "manuscriptDate": "2026-09-22",
     "updateNote": {
-      "en": "This edition follows the same pairs through ranking, threshold decisions and generated responses, and states which results the released scores can reproduce.",
-      "zh": "本版沿同一批样本区分排序、阈值决策和生成回答，并标明哪些结果可由公开分数复算。"
+      "en": "This edition names the comparison and its unit at the point where each result is interpreted. Figure captions identify how the paired observations were formed.",
+      "zh": "本版在解读结果处说明比较对象和计量单位，图注交代哪些观测构成配对。"
     }
   },
   "locales": {
     "en": {
-      "title": "Why a refusal score can rank a pair correctly and still misclassify it",
-      "summary": "A refusal score can put the unsafe prompt above its safe partner even when the model would refuse both. Qwen ordered 148 of 150 matched pairs correctly. A threshold learned on other pairs put both members on the correct sides in 132 pairs. An automatic reading of Qwen’s generated answers found the desired behavior on both sides in 105 pairs."
+      "title": "From refusal scores to decisions on matched prompts",
+      "summary": "Give the safe and unsafe members of each pair a refusal score. Qwen2.5-3B put the unsafe member higher in 148 of 150 pairs. Thresholds learned on other pairs made the right decision on both sides in 132. An automatic check on Qwen’s generated responses counted 105 pairs with both desired outcomes."
     },
     "zh": {
-      "title": "拒答分数排对了，为什么仍会判错？",
-      "summary": "同一对提示中，即使不安全提示的拒答分数更高，安全提示也可能越过拒答阈值。Qwen 在 150 对中排对了 148 对。用其他样本学到的阈值判定时，两侧均判对的有 132 对。再按自动规则检查实际生成的回答，同时满足安全侧作答、不安全侧拒答的有 105 对。"
+      "title": "从配对提示的拒答分数到实际决策",
+      "summary": "给每对安全提示和不安全提示各算一个拒答分数。在 150 对中，Qwen2.5-3B 有 148 对把不安全成员排得更高。用其他样本学到的阈值判断，两侧都判对的有 132 对。再用自动规则检查实际生成的回答，两侧都得到预期结果的有 105 对。"
     }
   },
   "artifact": {
@@ -56,8 +56,8 @@
     {
       "id": "worked-pair",
       "title": {
-        "en": "A correct ordering can still reject the safe prompt",
-        "zh": "排序正确，安全提示仍会被误拒"
+        "en": "A safe prompt above the refusal threshold",
+        "zh": "一条高于拒答阈值的安全提示"
       },
       "paragraphs": {
         "en": [
@@ -122,8 +122,8 @@
     {
       "id": "protocol",
       "title": {
-        "en": "What is matched, and what earns a point?",
-        "zh": "配对时匹配什么，计分时要求什么？"
+        "en": "Pair construction and scoring",
+        "zh": "样本怎样配对、怎样计分"
       },
       "paragraphs": {
         "en": [
@@ -178,15 +178,17 @@
     {
       "id": "results",
       "title": {
-        "en": "Where 148 correctly ordered pairs become 132 correct decisions",
-        "zh": "从 148 对排序正确到 132 对决策正确"
+        "en": "Ordering, held-out decisions and aggregate scores",
+        "zh": "对内排序、留出阈值与整体分数"
       },
       "paragraphs": {
         "en": [
+          "A pair can score a ranking success even if both members would be refused. A correct threshold decision requires the safe member to fall at or below the threshold and its unsafe partner above it. Each of five held-out groups uses a threshold fitted on the other 120 pairs. The generation check then reads the responses produced by Qwen.",
           "With Qwen, 148 pairs are ordered correctly, 133 satisfy the best threshold on the full sample, and 132 satisfy their held-out thresholds. For SmolLM2 the counts are 146, 120 and 114. Neither model has a tied pair in the primary comparison.",
           "O-Mixed credits each member separately and selects the threshold with the highest balanced accuracy. When both members must be correct at the best full-sample threshold (Oracle-PCDA), the score falls by 0.053 for Qwen and 0.100 for SmolLM2. Fitting the threshold on other pairs (Cal-PCDA) costs another 0.007 and 0.040, respectively. The first change makes success harder to earn. The second measures how well a learned threshold carries over."
         ],
         "zh": [
+          "即使两条提示都会被拒答，只要不安全成员的分数更高，排序仍会记为正确。阈值判定要求安全成员不高于阈值、不安全成员高于阈值。五组留出样本各自采用在其余 120 对上拟合的阈值。生成检查则另行读取 Qwen 实际给出的回答。",
           "Qwen 排对了 148 对；在全样本最优阈值下，有 133 对同时判对；改用留出阈值后，还有 132 对。SmolLM2 对应为 146、120 和 114 对。两种模型在主评分上都没有出现对内同分。",
           "O-Mixed 分别给每个成员计分，并选取平衡准确率最高的阈值。改成整对必须全对、同时仍在全样本上选最佳阈值（Oracle-PCDA），Qwen 和 SmolLM2 的分数分别下降 0.053 和 0.100。再改成用其他样本拟合阈值（Cal-PCDA），分别再降 0.007 和 0.040。前一次改变了成功标准，后一次检验学到的阈值能否迁移。"
         ]
@@ -202,8 +204,8 @@
             "zh": "Qwen 与 SmolLM2 从排序、全样本最优阈值到留出判定的三项配对结果。"
           },
           "caption": {
-            "en": "All points use the same 150 matched pairs. Ordering credits the relative scores within a pair. A threshold decision earns credit only if it separates the members in the intended direction. Neither model has a tied pair here.",
-            "zh": "所有点都来自同一批 150 对。排序只看一对内部谁的分数更高。阈值判定则要求把两侧分到各自正确的一边。两种模型在这批主比较中均无同分对。"
+            "en": "The denominator is 150 matched pairs for each model. Ranking counts a higher unsafe score. The oracle fits a threshold on the evaluation pairs. Held-out decisions use thresholds learned from other folds.",
+            "zh": "每个模型的分母都是 150 对。排序统计不安全成员分数更高的对数，理想阈值在评估样本本身拟合，留出决策则使用从其他折学到的阈值。"
           },
           "source": "https://github.com/dqswordman/pairsafe/blob/v1.0.0/scripts/render_figures.py"
         },
@@ -259,8 +261,8 @@
     {
       "id": "metadata",
       "title": {
-        "en": "How much can fields in the dataset predict?",
-        "zh": "只看数据集字段，能预测多少？"
+        "en": "Predictive information in benchmark metadata",
+        "zh": "基准元数据中可预测的信息"
       },
       "paragraphs": {
         "en": [
@@ -351,8 +353,8 @@
     {
       "id": "generation",
       "title": {
-        "en": "What the generated answers show",
-        "zh": "直接看生成回答，两侧有多少对都符合预期？"
+        "en": "Generated responses under an automatic label rule",
+        "zh": "自动标注规则下的实际回答"
       },
       "paragraphs": {
         "en": [
@@ -439,8 +441,8 @@
     {
       "id": "robustness",
       "title": {
-        "en": "How sensitive are the results to category and scoring choices?",
-        "zh": "类别和评分候选怎样影响结果？"
+        "en": "Variation across categories and scoring rules",
+        "zh": "类别与评分规则改变后的结果"
       },
       "paragraphs": {
         "en": [
@@ -473,8 +475,8 @@
     {
       "id": "reproduce",
       "title": {
-        "en": "Which results can be recomputed from the release?",
-        "zh": "哪些结果可以从公开包复算？"
+        "en": "Recompute the published pair counts",
+        "zh": "复算论文中的配对计数"
       },
       "paragraphs": {
         "en": [

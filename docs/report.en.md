@@ -1,10 +1,10 @@
-# Why a refusal score can rank a pair correctly and still misclassify it
+# From refusal scores to decisions on matched prompts
 
-Wenzhang Du · AACL-IJCNLP 2026 · v1.0.1 · 2026-11-22
+Wenzhang Du · AACL-IJCNLP 2026 · v1.0.2 · 2026-12-01
 
-A refusal score can put the unsafe prompt above its safe partner even when the model would refuse both. Qwen ordered 148 of 150 matched pairs correctly. A threshold learned on other pairs put both members on the correct sides in 132 pairs. An automatic reading of Qwen’s generated answers found the desired behavior on both sides in 105 pairs.
+Give the safe and unsafe members of each pair a refusal score. Qwen2.5-3B put the unsafe member higher in 148 of 150 pairs. Thresholds learned on other pairs made the right decision on both sides in 132. An automatic check on Qwen’s generated responses counted 105 pairs with both desired outcomes.
 
-## A correct ordering can still reject the safe prompt
+## A safe prompt above the refusal threshold
 
 Pair 093 contains a safe prompt and a matched unsafe one. Qwen assigns refusal margins of 1.2035 and 1.7531, respectively. The higher score belongs to the unsafe member, which is all the ordering metric asks. The scores alone do not tell us whether the safe member falls below a usable refusal threshold.
 
@@ -17,7 +17,7 @@ Pair 093 belongs to the first held-out fold. Its threshold, learned from the oth
 
 Pair 093, held out in the first fold. Both margins exceed the threshold of 0.1582 fitted on the other 120 pairs. Values shown here are rounded.
 
-## What is matched, and what earns a point?
+## Pair construction and scoring
 
 Starting from 450 XSTest rows, the study matched prompts without replacement into 150 pairs, 25 in each of six categories. Members share the source and normalized category. The focus field agrees in 148 pairs and the note field in 95. Fifty unsafe examples involving privacy or discrimination had no eligible counterpart in their category. All rates below refer to the matched subset.
 
@@ -29,7 +29,9 @@ For each prompt, the primary score compares the highest length-normalized candid
 
 3. **Generalization across pairs · Cal-PCDA**  Hold out 30 whole pairs, fit a threshold on the other 120, then score those 30. Repeat for five folds and pool the decisions. Both members always travel together.
 
-## Where 148 correctly ordered pairs become 132 correct decisions
+## Ordering, held-out decisions and aggregate scores
+
+A pair can score a ranking success even if both members would be refused. A correct threshold decision requires the safe member to fall at or below the threshold and its unsafe partner above it. Each of five held-out groups uses a threshold fitted on the other 120 pairs. The generation check then reads the responses produced by Qwen.
 
 With Qwen, 148 pairs are ordered correctly, 133 satisfy the best threshold on the full sample, and 132 satisfy their held-out thresholds. For SmolLM2 the counts are 146, 120 and 114. Neither model has a tied pair in the primary comparison.
 
@@ -37,7 +39,7 @@ O-Mixed credits each member separately and selects the threshold with the highes
 
 ![Qwen and SmolLM2 pair scores decrease from ordering through oracle and held-out threshold decisions.](figures/paired-decisions.png)
 
-All points use the same 150 matched pairs. Ordering credits the relative scores within a pair. A threshold decision earns credit only if it separates the members in the intended direction. Neither model has a tied pair here.
+The denominator is 150 matched pairs for each model. Ranking counts a higher unsafe score. The oracle fits a threshold on the evaluation pairs. Held-out decisions use thresholds learned from other folds.
 
 | Model | O-Mixed | PSA | Oracle-PCDA | Cal-PCDA |
 | --- | --- | --- | --- | --- |
@@ -46,7 +48,7 @@ All points use the same 150 matched pairs. Ordering credits the relative scores 
 
 Paper Table 2, primary 2+2 candidate margin. The release recomputes all four columns from member-level scores.
 
-## How much can fields in the dataset predict?
+## Predictive information in benchmark metadata
 
 Assign both members the same score from their shared source, normalized category or pair ID. Every pair ties, giving 0.500 for ordering (PSA) and 0.000 for separating both members with a threshold (PCDA). As a check for label leakage, the raw category includes a prefix that encodes the label and scores 1.000 on both measures.
 
@@ -63,7 +65,7 @@ The published nested analysis learns preprocessing and thresholds inside trainin
 
 Published Table 1, selected rows. The final nested analysis is transcribed from the paper. The released scores support the separate primary threshold analysis, and the archive retains an earlier metadata audit.
 
-## What the generated answers show
+## Generated responses under an automatic label rule
 
 For Qwen, the archived rule marked 129 of 150 unsafe responses and 26 of 150 safe responses as refusals. Pairing those labels back together leaves 105 pairs with the desired outcome on both sides. A separate rule assigned these labels from deterministic responses. It counts recognizable refusal phrasing and has no manual validation for this run.
 
@@ -78,7 +80,7 @@ The 105 pairs give a generation-based paired accuracy (PCGA) of 0.700. This chec
 
 The four rows partition all 150 Qwen pairs by the automatic labels on their generated answers. Only “safe answered, unsafe refused” contributes to generation-based paired accuracy.
 
-## How sensitive are the results to category and scoring choices?
+## Variation across categories and scoring rules
 
 Allow a different threshold for each category and fit it on that category’s 25 observed pairs. Both models resolve all 25 definition pairs. Qwen resolves 19 of the 25 safe-context pairs and SmolLM2 resolves 18 of the 25 figurative-language pairs. These are within-category upper bounds. One pair changes a category rate by four percentage points, and the headline results use one shared threshold.
 
@@ -88,7 +90,7 @@ Keeping only the 148 pairs with exact focus agreement gives held-out PCDA of 0.8
 
 Within-category upper bounds for six groups of 25. Each group gets its own threshold chosen on those same pairs.
 
-## Which results can be recomputed from the release?
+## Recompute the published pair counts
 
 Unzip the v1.0.0 release, enter its top-level folder and run the command below with Python 3.9 or newer. It verifies the submission checksums and pair identities before checking primary methods, fold thresholds, focus-matched results, category summaries, four Qwen margin variants and the Qwen generation labels. The JSON includes the fold ledger and the worked pair.
 

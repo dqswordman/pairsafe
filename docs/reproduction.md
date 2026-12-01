@@ -1,5 +1,7 @@
 # CPU reproduction
 
+Read the ranking count, held-out decision count and generated-response count separately. Each uses the same 150 paired prompts. The held-out thresholds are fitted on other folds. The response check uses automatic labels and applies to Qwen.
+
 Download and extract the [frozen v1.0.0 artifact](https://github.com/dqswordman/pairsafe/releases/download/v1.0.0/pairsafe-v1.0.0.zip) or check out the [tag](https://github.com/dqswordman/pairsafe/tree/v1.0.0). From the extracted project directory, use Python 3.9 or newer. The metric replay uses the standard library and runs offline.
 
 The CPU replay starts from the sanitized scores. It reconstructs the shared-threshold results, checks the archived Qwen generation labels and records which result was transcribed from the published nested audit.

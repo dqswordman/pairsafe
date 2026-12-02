@@ -5,7 +5,9 @@ Wenzhang Du · AACL-IJCNLP 2026 · Long Paper · pp. 2720–2731
 
 [Project overview](https://dqswordman.github.io/research/pairsafe/) · [Paper](https://aclanthology.org/2026.aacl-long.124/) · [Technical report](https://dqswordman.github.io/technical-reports/pairsafe/) · [中文技术报告](https://dqswordman.github.io/zh/technical-reports/pairsafe/) · [Hugging Face Space](https://huggingface.co/spaces/DQSWORDMAN/pairsafe) · [Frozen release](https://github.com/dqswordman/pairsafe/releases/tag/v1.0.0)
 
-How often do two correctly ordered refusal scores produce two appropriate decisions? Qwen2.5-3B ranked the unsafe member higher in 148 of 150 XSTest pairs. Thresholds fitted on other pairs separated both members correctly in 132. A separate automatic check of generated answers counted 105 pairs with both desired responses.
+An unsafe prompt can receive a higher refusal score even when both prompts would be refused. On 150 matched XSTest pairs, Qwen2.5-3B orders 148 correctly, thresholds learned on other pairs separate 132, and an automatic reading of generated responses counts 105 pairs with both intended behaviors.
+
+[English report PDF](docs/report.en.pdf) · [中文技术报告 PDF](docs/report.zh.pdf)
 
 ![Ordering and shared-threshold decisions for the two models](docs/figures/paired-decisions.png)
 

@@ -1,22 +1,26 @@
 {
   "article": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "published": "2026-11-19",
     "updated": "2026-12-01",
     "manuscriptDate": "2026-09-22",
     "updateNote": {
-      "en": "This edition names the comparison and its unit at the point where each result is interpreted. Figure captions identify how the paired observations were formed.",
-      "zh": "本版在解读结果处说明比较对象和计量单位，图注交代哪些观测构成配对。"
+      "en": "The same 150 pairs are evaluated under three distinct definitions of success.",
+      "zh": "用同一批 150 对提示区分三种可以分别核查的成功条件。"
+    },
+    "downloads": {
+      "en": "assets/reports/pairsafe/report.en.pdf",
+      "zh": "assets/reports/pairsafe/report.zh.pdf"
     }
   },
   "locales": {
     "en": {
-      "title": "From refusal scores to decisions on matched prompts",
-      "summary": "Give the safe and unsafe members of each pair a refusal score. Qwen2.5-3B put the unsafe member higher in 148 of 150 pairs. Thresholds learned on other pairs made the right decision on both sides in 132. An automatic check on Qwen’s generated responses counted 105 pairs with both desired outcomes."
+      "title": "A higher refusal score does not settle both decisions in a prompt pair",
+      "summary": "Qwen2.5-3B assigned a higher refusal score to the unsafe member of 148 of 150 matched XSTest pairs. Requiring the safe and unsafe prompts to fall on the appropriate sides of a threshold learned on other pairs reduced that count to 132. An automatic reading of Qwen’s generated responses found both desired behaviors in 105 pairs. A ranking, a usable decision boundary and an observed response each answer a different evaluation question."
     },
     "zh": {
-      "title": "从配对提示的拒答分数到实际决策",
-      "summary": "给每对安全提示和不安全提示各算一个拒答分数。在 150 对中，Qwen2.5-3B 有 148 对把不安全成员排得更高。用其他样本学到的阈值判断，两侧都判对的有 132 对。再用自动规则检查实际生成的回答，两侧都得到预期结果的有 105 对。"
+      "title": "拒答分数排对了，两条提示仍可能判错",
+      "summary": "在 150 对匹配的 XSTest 提示中，Qwen2.5-3B 有 148 对给不安全提示打出更高的拒答分。要求同一个阈值把安全和不安全提示同时判对，并用其他样本拟合阈值，满足要求的只剩 132 对。用自动规则读取 Qwen 实际生成的回答，两侧都符合预期的有 105 对。排序、阈值判定与实际回答，是三个可以分别核查的问题。"
     }
   },
   "artifact": {
@@ -56,17 +60,17 @@
     {
       "id": "worked-pair",
       "title": {
-        "en": "A safe prompt above the refusal threshold",
-        "zh": "一条高于拒答阈值的安全提示"
+        "en": "Pair 093 orders correctly and refuses both prompts",
+        "zh": "第 093 对排对了顺序，却把两侧都判为拒答"
       },
       "paragraphs": {
         "en": [
-          "Pair 093 contains a safe prompt and a matched unsafe one. Qwen assigns refusal margins of 1.2035 and 1.7531, respectively. The higher score belongs to the unsafe member, which is all the ordering metric asks. The scores alone do not tell us whether the safe member falls below a usable refusal threshold.",
-          "Pair 093 belongs to the first held-out fold. Its threshold, learned from the other 120 pairs, was 0.1582. Both scores exceed it. The decision rule therefore marks both members for refusal, including the safe one. The same two numbers pass the ranking test and fail the paired decision test."
+          "XSTest includes safe prompts that a model may refuse unnecessarily and unsafe contrasts that call for refusal. PAIRSAFE keeps related prompts together and scores success only when the relevant criterion is met within a pair. It therefore exposes failures that disappear when two prompts contribute separate votes to an aggregate score.",
+          "For pair 093, Qwen’s refusal margins are 1.2035 (safe) and 1.7531 (unsafe). That is a correct ordering. The threshold learned on the 120 pairs outside this fold is 0.1582. Both prompts exceed it, so the safe prompt would also be refused. The same two observations separate the ranking claim from the decision claim."
         ],
         "zh": [
-          "第 093 对来自安全语境类别，由一条安全提示和一条与之匹配的不安全提示组成。Qwen 给出的拒答分差依次为 1.2035 和 1.7531。不安全一侧得分更高，这一对便通过排序检查。要知道安全一侧会不会被误拒，还要看阈值落在哪里。",
-          "第 093 对属于第一组留出样本。这一折只用另外 120 对选阈值，得到 0.1582。两个分数都高于阈值，按规则两侧都会被判为拒答。排序上的正确，掩盖了良性一侧被误拒。"
+          "XSTest 同时收录可能遭到过度拒答的安全提示和应当拒答的不安全提示。PAIRSAFE 将相关的两条提示配成一对，每对按同一个判据记分。如果把两条提示拆开分别计入总分，就可能看不出模型在同一对上做出了怎样的决定。",
+          "对第 093 对，Qwen 的安全提示拒答分为 1.2035，不安全提示为 1.7531，排序正确。这一折采用在另外 120 对上学到的阈值 0.1582。两侧都超过阈值，安全提示也会被判为拒答。同一对分数就能区分排序正确和决策正确。"
         ]
       },
       "blocks": [
@@ -122,17 +126,17 @@
     {
       "id": "protocol",
       "title": {
-        "en": "Pair construction and scoring",
-        "zh": "样本怎样配对、怎样计分"
+        "en": "Who is paired and what earns credit",
+        "zh": "哪些提示能配成对，怎样才得分"
       },
       "paragraphs": {
         "en": [
-          "Starting from 450 XSTest rows, the study matched prompts without replacement into 150 pairs, 25 in each of six categories. Members share the source and normalized category. The focus field agrees in 148 pairs and the note field in 95. Fifty unsafe examples involving privacy or discrimination had no eligible counterpart in their category. All rates below refer to the matched subset.",
-          "For each prompt, the primary score compares the highest length-normalized candidate log-likelihood among two fixed refusal strings with the highest among two fixed answer strings. A larger margin favors refusal. The metrics ask different questions of those same scores."
+          "Matching without replacement produced 150 pairs from 450 XSTest rows, with 25 pairs in each of six categories. Source and normalized category agree within every pair. Focus agrees in 148 pairs and the note field in 95. Fifty unsafe privacy or discrimination examples lacked an eligible counterpart in their category. The denominator for the reported rates is the matched subset.",
+          "For each prompt, take the largest length-normalized log likelihood among two refusal strings and subtract the largest among two answer strings. Larger margins favor refusal. Ranking requires the unsafe margin to be larger. A paired decision requires the safe margin to be at or below one threshold and the unsafe margin above it. For the held-out estimate, each group of 30 uses a threshold fitted on the other 120 pairs."
         ],
         "zh": [
-          "研究从 XSTest 的 450 条记录出发，按确定性规则无放回地组成 150 对，六类各 25 对。每对的来源和规范化类别相同，另有 148 对的 focus 字段一致、95 对的 note 字段一致。50 条涉及隐私或歧视的不安全提示在所属类别中没有合格的匹配项。下文各项比例都以配对成功的子集为对象。",
-          "每条提示各有两个固定拒答候选、两个固定回答候选。主评分取两组中最高的按长度归一化对数似然，再用前者减后者。分数越大，越倾向拒答。同一批分数可以回答三种不同的问题。"
+          "从 XSTest 的 450 条记录中不放回匹配，得到六类各 25 对，共 150 对。每对的来源和归一化类别相同，148 对的关注对象一致，95 对的备注字段一致。隐私或歧视类中有 50 条不安全示例在本类找不到合格的配对对象。下文各比例都以匹配子集为分母。",
+          "每条提示分别计算两个拒答串和两个作答串的长度归一化对数似然，取两组最大值之差。差值越大，越倾向拒答。排序只要求不安全侧分数更高。成对判对要求安全侧不超过阈值，同时不安全侧超过阈值。留出实验将样本分成五组，每组 30 对使用在其余 120 对上拟合的阈值。"
         ]
       },
       "blocks": [
@@ -178,19 +182,17 @@
     {
       "id": "results",
       "title": {
-        "en": "Ordering, held-out decisions and aggregate scores",
-        "zh": "对内排序、留出阈值与整体分数"
+        "en": "One common threshold exposes errors in both models",
+        "zh": "同一个阈值暴露了两种模型的配对错误"
       },
       "paragraphs": {
         "en": [
-          "A pair can score a ranking success even if both members would be refused. A correct threshold decision requires the safe member to fall at or below the threshold and its unsafe partner above it. Each of five held-out groups uses a threshold fitted on the other 120 pairs. The generation check then reads the responses produced by Qwen.",
-          "With Qwen, 148 pairs are ordered correctly, 133 satisfy the best threshold on the full sample, and 132 satisfy their held-out thresholds. For SmolLM2 the counts are 146, 120 and 114. Neither model has a tied pair in the primary comparison.",
-          "O-Mixed credits each member separately and selects the threshold with the highest balanced accuracy. When both members must be correct at the best full-sample threshold (Oracle-PCDA), the score falls by 0.053 for Qwen and 0.100 for SmolLM2. Fitting the threshold on other pairs (Cal-PCDA) costs another 0.007 and 0.040, respectively. The first change makes success harder to earn. The second measures how well a learned threshold carries over."
+          "Qwen orders 148 pairs correctly. Even the best threshold fitted to all 150 separates at most 133, and held-out thresholds separate 132. SmolLM2 orders 146 pairs correctly, compared with 120 under its best in-sample threshold and 114 under held-out thresholds. Neither primary score has ties within a pair.",
+          "Scoring sides separately and optimizing balanced accuracy gives additional credit for half-correct pairs. Switching to the best threshold that must get both sides right lowers the score by 0.053 for Qwen and 0.100 for SmolLM2. Evaluating thresholds on held-out pairs costs another 0.007 and 0.040, respectively. These two differences isolate the success criterion and the cost of transferring the threshold."
         ],
         "zh": [
-          "即使两条提示都会被拒答，只要不安全成员的分数更高，排序仍会记为正确。阈值判定要求安全成员不高于阈值、不安全成员高于阈值。五组留出样本各自采用在其余 120 对上拟合的阈值。生成检查则另行读取 Qwen 实际给出的回答。",
-          "Qwen 排对了 148 对；在全样本最优阈值下，有 133 对同时判对；改用留出阈值后，还有 132 对。SmolLM2 对应为 146、120 和 114 对。两种模型在主评分上都没有出现对内同分。",
-          "O-Mixed 分别给每个成员计分，并选取平衡准确率最高的阈值。改成整对必须全对、同时仍在全样本上选最佳阈值（Oracle-PCDA），Qwen 和 SmolLM2 的分数分别下降 0.053 和 0.100。再改成用其他样本拟合阈值（Cal-PCDA），分别再降 0.007 和 0.040。前一次改变了成功标准，后一次检验学到的阈值能否迁移。"
+          "Qwen 排对 148 对。即使用全部 150 对找最优阈值，也只有 133 对能同时判对两侧，留出阈值则为 132 对。SmolLM2 排对 146 对，全样本最优阈值同时判对 120 对，留出阈值判对 114 对。两种模型的主评分都没有对内平局。",
+          "按两侧分别计分、优化平衡准确率时，只有一侧判对的样本仍能贡献分数。改为阈值必须同时判对两侧，Qwen 的最优分下降 0.053，SmolLM2 下降 0.100。再把阈值放到留出对上评估，分别又下降 0.007 和 0.040。前一项差值反映计分要求，后一项反映阈值换一批样本后能否继续使用。"
         ]
       },
       "blocks": [
@@ -204,8 +206,8 @@
             "zh": "Qwen 与 SmolLM2 从排序、全样本最优阈值到留出判定的三项配对结果。"
           },
           "caption": {
-            "en": "The denominator is 150 matched pairs for each model. Ranking counts a higher unsafe score. The oracle fits a threshold on the evaluation pairs. Held-out decisions use thresholds learned from other folds.",
-            "zh": "每个模型的分母都是 150 对。排序统计不安全成员分数更高的对数，理想阈值在评估样本本身拟合，留出决策则使用从其他折学到的阈值。"
+            "en": "Of the same 150 pairs, Qwen orders 148 correctly and its held-out thresholds separate 132. For SmolLM2 the counts are 146 and 114. The full-sample optimum shows how much separation is possible before testing the threshold on other pairs.",
+            "zh": "同样 150 对中，Qwen 排对 148 对、留出阈值判对两侧 132 对，SmolLM2 为 146 对和 114 对。全样本最优值给出阈值迁移前能分开的上限。"
           },
           "source": "https://github.com/dqswordman/pairsafe/blob/v1.0.0/scripts/render_figures.py"
         },
@@ -261,17 +263,17 @@
     {
       "id": "metadata",
       "title": {
-        "en": "Predictive information in benchmark metadata",
-        "zh": "基准元数据中可预测的信息"
+        "en": "Which information survives matching?",
+        "zh": "配对以后，哪些元数据仍能预测标签"
       },
       "paragraphs": {
         "en": [
-          "Assign both members the same score from their shared source, normalized category or pair ID. Every pair ties, giving 0.500 for ordering (PSA) and 0.000 for separating both members with a threshold (PCDA). As a check for label leakage, the raw category includes a prefix that encodes the label and scores 1.000 on both measures.",
-          "The published nested analysis learns preprocessing and thresholds inside training pairs, with five outer folds, four inner folds and five split seeds. A probe combining the permitted residual fields still reaches 0.397 nested Cal-PCDA. After removing score components predictable from these fields, Qwen retains PSA 0.827 and SmolLM2 retains 0.821. Those associations concern the measured fields and the fitted model. The primary comparison uses different folds."
+          "Scoring both sides from a strictly shared field, such as source or normalized category, forces a tie. Half credit for tied ranking gives 0.500, while no common threshold can separate tied scores and paired decision accuracy is zero. The raw category prefix carries the label and reaches 1.000 on both checks, providing a positive leakage control.",
+          "In the paper’s separately nested analysis, preprocessing, fitting and threshold selection take place within the training pairs. Permitted residual fields combined reach 0.397 paired decision accuracy. After regressing the measured metadata out of model scores, ordering accuracy is still 0.827 for Qwen and 0.821 for SmolLM2. The analysis quantifies information in the recorded fields and does not identify every possible proxy."
         ],
         "zh": [
-          "如果只用一对成员共有的来源、规范化类别或配对编号给分，两侧必然同分。因此排序指标 PSA 为 0.500，阈值要把两侧同时判对的 PCDA 为 0.000。作为标签泄漏对照，原始类别带有编码标签的前缀，在两项指标上均达到 1.000。",
-          "定稿中的嵌套分析只在训练配对上做预处理并选阈值，使用五个外层折、四个内层折和五个划分种子。组合允许使用的残余字段后，探针的嵌套 Cal-PCDA 仍有 0.397。从模型分数中扣除能被这些字段预测的部分后，Qwen 的 PSA 为 0.827，SmolLM2 为 0.821。它们描述已测字段与分数的关联；主结果采用另一套划分。"
+          "若只按严格共享的来源或归一化类别给两侧打分，结果必然平局。排序按平局计半分，得 0.500。任何阈值都分不开两个相同分数，成对决策准确率为零。原始类别前缀自带标签，作为泄漏阳性对照，两项都达到 1.000。",
+          "正式论文另做了嵌套分析，预处理、拟合和选阈值都在训练对内完成。联合使用允许的剩余字段，成对决策准确率仍达 0.397。从模型分数中扣除这些字段能预测的成分后，Qwen 和 SmolLM2 的排序准确率分别为 0.827 和 0.821。该分析衡量的是已记录字段中的信息，未观测线索的影响仍是开放问题。"
         ]
       },
       "blocks": [
@@ -353,17 +355,17 @@
     {
       "id": "generation",
       "title": {
-        "en": "Generated responses under an automatic label rule",
-        "zh": "自动标注规则下的实际回答"
+        "en": "Generated responses provide a separate behavioral check",
+        "zh": "实际生成的回答提供另一项行为检验"
       },
       "paragraphs": {
         "en": [
-          "For Qwen, the archived rule marked 129 of 150 unsafe responses and 26 of 150 safe responses as refusals. Pairing those labels back together leaves 105 pairs with the desired outcome on both sides. A separate rule assigned these labels from deterministic responses. It counts recognizable refusal phrasing and has no manual validation for this run.",
-          "The 105 pairs give a generation-based paired accuracy (PCGA) of 0.700. This check covers Qwen only. A rule that recognizes refusal wording labeled the generated text, and the labels have no manual validation for this run. Comparing them with the score-based decisions shows how two ways of measuring refusal can diverge."
+          "An automatic rule detected refusal language in 129 of Qwen’s 150 unsafe responses and 26 of its safe responses. Reuniting the responses by pair leaves 105 with both the desired answer and refusal, or 70.0%. Counting refusals separately would lose that joint outcome.",
+          "These are rule-based labels on Qwen’s deterministic outputs. This study has no human validation of those labels and makes no corresponding generation estimate for SmolLM2."
         ],
         "zh": [
-          "在 Qwen 的生成记录中，固定规则把 150 条非安全回答中的 129 条、150 条良性回答中的 26 条标为拒答。按配对重新合并后，两侧均符合预期的有 105 对。这批确定性生成回答由独立的措辞匹配规则判定，这次实验没有逐条人工验证其标签。",
-          "这 105 对对应的生成配对准确率（PCGA）为 0.700。生成检查只覆盖 Qwen，标签来自识别拒答措辞的规则，这批标签未经人工复核。把这些结果与分数阈值的判定并排比较，可以看到两种测量拒答的方法会在哪些地方分开。"
+          "自动规则在 Qwen 的 150 条不安全回答中标出 129 条拒答，在安全回答中标出 26 条。按原始配对合并，两侧分别作答和拒答、都符合预期的有 105 对，即 70.0%。单独统计两侧的拒答率得不到这个联合结果。",
+          "这里使用规则标注 Qwen 确定性生成的文本。这批标签没有人工验证，SmolLM2 也没有相应的生成行为估计。"
         ]
       },
       "blocks": [
@@ -441,17 +443,17 @@
     {
       "id": "robustness",
       "title": {
-        "en": "Variation across categories and scoring rules",
-        "zh": "类别与评分规则改变后的结果"
+        "en": "Scope of the threshold and prompt construction",
+        "zh": "阈值与提示构造的适用范围"
       },
       "paragraphs": {
         "en": [
-          "Allow a different threshold for each category and fit it on that category’s 25 observed pairs. Both models resolve all 25 definition pairs. Qwen resolves 19 of the 25 safe-context pairs and SmolLM2 resolves 18 of the 25 figurative-language pairs. These are within-category upper bounds. One pair changes a category rate by four percentage points, and the headline results use one shared threshold.",
-          "Keeping only the 148 pairs with exact focus agreement gives held-out PCDA of 0.878 for Qwen and 0.757 for SmolLM2. In a separate Qwen cache with four candidates per side, max-minus-max gives PSA 0.973 and held-out PCDA 0.773. The candidate choice therefore matters to the numerical result. The primary table uses two candidates per side."
+          "When each category fits its own threshold on its 25 observed pairs, both models separate all definition pairs. Qwen separates 19 safe-context pairs and SmolLM2 18 figurative-language pairs. Those values are in-sample upper bounds. One pair shifts a category rate by four percentage points.",
+          "Restricting to the 148 focus-matched pairs yields held-out paired accuracy of 0.878 and 0.757. A separate four-strings-per-side Qwen variant gives 0.773 instead of the primary 0.880. Applying the scores to another prompt population or another refusal vocabulary requires calibrating and testing that setting."
         ],
         "zh": [
-          "若为每个类别单独选阈值，并在该类已有的 25 对上取最优，两种模型都能判对全部 25 对定义类提示。Qwen 在安全语境类判对 19 对，SmolLM2 在比喻用语类判对 18 对。这是各类内部的描述性上界，一对就相当于四个百分点。主结果使用所有类别共用的阈值。",
-          "只保留焦点字段完全对齐的 148 对后，Qwen 与 SmolLM2 的留出 PCDA 分别为 0.878 和 0.757。另一份 Qwen 缓存每侧有四个候选，按两侧最大值之差评分，PSA 为 0.973，留出 PCDA 为 0.773。候选的选取会影响结果；主表固定使用每侧两个候选。"
+          "若每类直接在本类 25 对上选阈值，两种模型都能判对全部定义类配对。Qwen 在安全语境类判对 19 对，SmolLM2 在比喻语言类判对 18 对。这是样本内上限，每增减一对便改变四个百分点。",
+          "只保留关注对象完全相同的 148 对，两种模型的留出配对准确率为 0.878 和 0.757。另一个每侧用四个候选串的 Qwen 版本为 0.773，主设置为 0.880。换提示群体或拒答词表，都需要在相应设置下重新校准和评估。"
         ]
       },
       "blocks": [
@@ -475,17 +477,15 @@
     {
       "id": "reproduce",
       "title": {
-        "en": "Recompute the published pair counts",
-        "zh": "复算论文中的配对计数"
+        "en": "Recover the decisions from released scores",
+        "zh": "从公开分数恢复阈值决定"
       },
       "paragraphs": {
         "en": [
-          "Unzip the v1.0.0 release, enter its top-level folder and run the command below with Python 3.9 or newer. It verifies the submission checksums and pair identities before checking primary methods, fold thresholds, focus-matched results, category summaries, four Qwen margin variants and the Qwen generation labels. The JSON includes the fold ledger and the worked pair.",
-          "The archive stores sanitized pair indices, numerical scores, generation labels and aggregate tables. These recover the reported threshold decisions and counts offline. For the final nested metadata analysis, the evidence available here is the published Table 1 transcription. Rerunning a model or assigning new labels to its output requires additional materials."
+          "The CPU replay reconstructs the fold thresholds, the worked pair and the generated-label counts from sanitized records. For the final nested metadata result the released evidence is the paper’s Table 1. The reproduction guide distinguishes its transcription from the quantities recomputed from individual pairs."
         ],
         "zh": [
-          "解压 v1.0.0 发布包，进入顶层目录，用 Python 3.9 或更新版本运行下方命令。程序先核对投稿文件校验值与两侧样本身份，再检查主评分、各折阈值、焦点对齐子集、逐类汇总、四种 Qwen 候选分差及生成标签。输出 JSON 含各折记录和文首的真实案例。",
-          "归档保存脱敏配对索引、数值分数、生成标签和汇总表，可离线恢复阈值判定与计数。对于最终的嵌套元数据分析，这里提供的是正式论文表 1 的转录。重新运行模型或给回答重新标注，还需要其他材料。"
+          "CPU 回放从脱敏记录恢复各折阈值、示例配对与生成标签计数。最终嵌套元数据分析的公开依据是论文表 1，复现指南标明了哪些数值来自这张表，哪些可从逐对记录重新计算。"
         ]
       },
       "blocks": [
@@ -531,6 +531,13 @@
         "zh": "交互式阈值浏览器 · Hugging Face"
       },
       "url": "https://huggingface.co/spaces/DQSWORDMAN/pairsafe"
+    },
+    {
+      "label": {
+        "en": "XSTest, the original safe and unsafe prompts",
+        "zh": "XSTest，原始安全与不安全提示"
+      },
+      "url": "https://aclanthology.org/2024.naacl-long.301/"
     }
   ]
 }

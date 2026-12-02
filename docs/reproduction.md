@@ -1,6 +1,6 @@
 # CPU reproduction
 
-Read the ranking count, held-out decision count and generated-response count separately. Each uses the same 150 paired prompts. The held-out thresholds are fitted on other folds. The response check uses automatic labels and applies to Qwen.
+For each model, count paired score orderings before fitting a refusal threshold. Hold out all observations for a pair when testing that threshold. The response-label check is a separate count available for Qwen.
 
 Download and extract the [frozen v1.0.0 artifact](https://github.com/dqswordman/pairsafe/releases/download/v1.0.0/pairsafe-v1.0.0.zip) or check out the [tag](https://github.com/dqswordman/pairsafe/tree/v1.0.0). From the extracted project directory, use Python 3.9 or newer. The metric replay uses the standard library and runs offline.
 

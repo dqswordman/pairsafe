@@ -17,7 +17,7 @@
 </header>
 <section aria-labelledby="explore">
   <h2 id="explore">Explore one shared threshold</h2>
-  <p>Select a model and move the refusal threshold. A pair counts when the safe score lies at or below the line and the unsafe score lies above it. Compare that count with the held-out result shown below.</p>
+  <p>Select a model and move the refusal threshold. A pair passes if the safe score is at or below the threshold and the unsafe score is above it. Compare that count with the result when the threshold is learned on other pairs.</p>
   <p id="status" role="status">Loading the verified threshold counts…</p>
   <div id="controls" hidden>
     <div class="fields"><label>Model<select id="model"><option>Qwen2.5-3B-Instruct</option><option>SmolLM2-1.7B-Instruct</option></select></label>
